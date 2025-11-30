@@ -473,22 +473,29 @@ def main() -> None:
         st.info(f"Khối lượng mẫu: **{format_number(total_weight, 2)}** g")
         
         st.markdown("**Nhập khối lượng vật liệu còn lại trên từng sàng (g):**")
-        st.caption("Nhập khối lượng vật liệu còn lại trên mỗi sàng sau khi sàng. Để trống nếu không có dữ liệu.")
+        st.caption("Chỉ hiển thị các sàng có yêu cầu trong tiêu chuẩn TCVN 8859-2023 cho loại CPĐD đã chọn.")
         
-        cols = st.columns(3)
+        # Lọc các sàng có yêu cầu tiêu chuẩn (min hoặc max không phải None)
+        valid_sieves = []
+        for i, size in enumerate(sieve_sizes):
+            min_val = standard_data["min"][i]
+            max_val = standard_data["max"][i]
+            if min_val is not None or max_val is not None:
+                valid_sieves.append(size)
         
-        for idx, size in enumerate(sieve_sizes):
-            col_idx = idx % 3
-            with cols[col_idx]:
-                weight = st.number_input(
-                    f"Khối lượng trên sàng {size} mm (g)",
-                    min_value=0.0,
-                    value=None,
-                    step=0.1,
-                    key=f"weight_{size}",
-                )
-                if weight is not None and weight >= 0:
-                    weights_retained[size] = weight
+        # Sắp xếp sàng theo thứ tự từ lớn đến nhỏ để hiển thị
+        sorted_sieves = sorted(valid_sieves, reverse=True)
+        
+        for size in sorted_sieves:
+            weight = st.number_input(
+                f"Khối lượng trên sàng {size} mm (g)",
+                min_value=0.0,
+                value=None,
+                step=0.1,
+                key=f"weight_{size}",
+            )
+            if weight is not None and weight >= 0:
+                weights_retained[size] = weight
         
         # Tính tổng khối lượng còn lại
         total_retained = sum(v for v in weights_retained.values() if v is not None)
